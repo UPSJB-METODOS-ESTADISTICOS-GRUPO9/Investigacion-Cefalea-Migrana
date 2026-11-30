@@ -1,5 +1,7 @@
 ---
 title: "Métodos de agrupamiento usando Machine Learning"
+author: Claudio jhamyr atanacio alvarado
+Grupo: 09
 format:
   html:
     embed-resources: true
