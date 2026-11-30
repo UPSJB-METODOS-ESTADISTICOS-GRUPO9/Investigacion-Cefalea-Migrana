@@ -1,6 +1,6 @@
 ---
 title: "Imputación de datos usando el paquete MICE"
-author: "Kevin J. Paez"
+author: Claudio jhamyr atanacio alvarado
 format:
   html:
     embed-resources: true
