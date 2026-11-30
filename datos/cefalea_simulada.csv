@@ -1,0 +1,101 @@
+﻿id_participante,frecuencia_cefalea_dias_mes,duracion_horas_por_episodio,intensidad_0_10,horas_sueno_por_noche,estres_0_10,factor_desencadenante_principal
+P001,5,4.5,6,6.3,5,Luz intensa
+P002,10,5.9,7,4.7,8,Falta de sueño
+P003,3,2.9,3,7.3,5,Luz intensa
+P004,6,3.1,6,8.1,8,Estrés
+P005,4,5.6,5,7.5,4,Luz intensa
+P006,5,5.3,7,5.2,6,Ayuno prolongado
+P007,4,2.2,3,7.3,3,Falta de sueño
+P008,7,4.9,5,6.1,6,Estrés
+P009,5,4.3,6,5.7,5,Cafeína
+P010,1,2.0,4,9.3,3,Uso de pantallas
+P011,1,5.1,4,8.2,4,Estrés
+P012,9,6.2,6,4.8,8,Cambios de clima
+P013,2,4.3,3,7.2,4,Falta de sueño
+P014,9,6.6,5,5.8,6,Luz intensa
+P015,10,5.3,6,5.8,7,Estrés
+P016,1,3.5,4,6.7,3,Uso de pantallas
+P017,7,6.4,4,8.0,5,Deshidratación
+P018,4,2.4,4,6.6,4,Uso de pantallas
+P019,12,3.5,6,3.6,9,Luz intensa
+P020,5,1.1,4,6.5,7,Estrés
+P021,4,3.4,2,6.6,3,Estrés
+P022,6,4.1,7,6.5,9,Estrés
+P023,2,6.3,4,8.6,1,Ruido
+P024,7,2.7,4,7.4,6,Luz intensa
+P025,3,4.5,5,5.8,6,Cambios de clima
+P026,1,3.1,4,7.5,4,Estrés
+P027,8,8.1,7,5.7,8,Estrés
+P028,4,6.2,7,7.2,8,Deshidratación
+P029,8,0.5,5,6.6,6,Ruido
+P030,6,4.1,4,6.9,6,Uso de pantallas
+P031,5,1.7,4,6.3,3,Luz intensa
+P032,6,3.9,4,7.1,5,Falta de sueño
+P033,5,5.8,8,6.5,10,Cambios de clima
+P034,3,5.5,9,6.4,8,Estrés
+P035,6,0.6,6,5.7,6,Falta de sueño
+P036,1,3.1,1,8.9,4,Cambios de clima
+P037,9,7.4,6,4.7,6,Ayuno prolongado
+P038,5,2.0,4,6.2,6,Luz intensa
+P039,7,3.1,7,8.2,8,Estrés
+P040,12,8.3,7,5.5,9,Uso de pantallas
+P041,3,4.9,5,5.1,7,Falta de sueño
+P042,3,4.1,3,8.3,2,Ruido
+P043,11,5.2,5,7.7,6,Estrés
+P044,6,5.1,8,6.9,9,Estrés
+P045,1,0.7,1,7.4,3,Luz intensa
+P046,8,4.4,6,6.4,5,Estrés
+P047,4,5.3,7,7.7,6,Deshidratación
+P048,9,4.2,8,5.7,6,Estrés
+P049,11,3.8,6,5.6,7,Deshidratación
+P050,4,4.0,5,5.8,4,Luz intensa
+P051,4,2.2,2,7.7,3,Ayuno prolongado
+P052,5,3.1,8,7.0,8,Estrés
+P053,7,0.5,2,6.5,6,Estrés
+P054,5,6.7,9,7.4,8,Luz intensa
+P055,1,7.7,8,8.4,5,Luz intensa
+P056,12,8.9,8,4.2,7,Ruido
+P057,6,6.0,7,6.9,9,Estrés
+P058,9,2.5,8,5.7,7,Falta de sueño
+P059,8,4.9,5,5.7,5,Cambios de clima
+P060,12,5.8,6,6.3,8,Ayuno prolongado
+P061,2,0.5,3,6.4,4,Falta de sueño
+P062,4,4.5,7,7.5,5,Ruido
+P063,3,3.1,5,6.4,3,Ayuno prolongado
+P064,6,6.4,6,5.6,8,Falta de sueño
+P065,9,8.4,7,5.7,7,Luz intensa
+P066,5,4.0,5,5.8,5,Falta de sueño
+P067,7,1.9,4,5.1,7,Falta de sueño
+P068,5,6.3,7,6.8,8,Uso de pantallas
+P069,7,1.7,3,5.8,5,Falta de sueño
+P070,8,3.0,3,5.7,7,Estrés
+P071,10,4.9,8,5.0,8,Uso de pantallas
+P072,8,3.9,6,6.5,8,Ayuno prolongado
+P073,6,5.6,7,7.9,9,Ayuno prolongado
+P074,1,5.4,7,8.8,5,Cambios de clima
+P075,2,2.8,2,7.8,3,Cambios de clima
+P076,5,5.5,5,5.2,6,Uso de pantallas
+P077,2,3.9,3,6.6,3,Ayuno prolongado
+P078,6,5.1,5,7.0,4,Deshidratación
+P079,3,3.6,6,6.4,5,Uso de pantallas
+P080,5,0.5,5,6.9,7,Ruido
+P081,4,8.6,7,6.4,6,Ayuno prolongado
+P082,6,3.1,5,4.1,7,Estrés
+P083,5,4.6,7,6.2,6,Uso de pantallas
+P084,8,5.9,7,6.9,7,Cafeína
+P085,5,6.7,6,8.2,5,Estrés
+P086,7,4.7,3,6.9,4,Luz intensa
+P087,8,6.7,6,6.5,6,Deshidratación
+P088,3,0.5,5,6.5,6,Estrés
+P089,6,4.3,7,7.2,5,Deshidratación
+P090,5,0.5,3,6.2,6,Estrés
+P091,1,1.3,3,7.8,0,Cambios de clima
+P092,3,6.2,6,8.2,2,Deshidratación
+P093,6,7.4,4,8.2,6,Ruido
+P094,3,4.1,3,8.9,3,Ayuno prolongado
+P095,5,2.3,6,7.8,2,Ruido
+P096,7,4.5,6,4.8,4,Ruido
+P097,4,4.3,6,5.2,6,Ruido
+P098,6,7.0,6,8.8,7,Cafeína
+P099,7,4.8,5,6.3,6,Ayuno prolongado
+P100,2,4.3,5,8.6,6,Cambios de clima
