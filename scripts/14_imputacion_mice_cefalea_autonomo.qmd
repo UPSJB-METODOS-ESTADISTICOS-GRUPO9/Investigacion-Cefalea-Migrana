@@ -2,10 +2,6 @@
 title: "Imputación de datos usando el paquete MICE (base de cefalea)"
 subtitle: "GRUPO_9"
 author:
-  - Danna Lucia Quispicusi Benites
-  - Mauricio Rodrigo Carrillo Aybar
-  - Wendy Hiliena Vela Sanchez
-  - Anali Zhayume Bonifacio Velarde
   - Claudio Jhamyr Atanacio Alvarado
 format:
   html:
