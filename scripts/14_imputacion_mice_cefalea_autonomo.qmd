@@ -1,0 +1,276 @@
+---
+title: "Imputación de datos usando el paquete MICE (base de cefalea)"
+subtitle: "GRUPO_9"
+author:
+  - Danna Lucia Quispicusi Benites
+  - Mauricio Rodrigo Carrillo Aybar
+  - Wendy Hiliena Vela Sanchez
+  - Anali Zhayume Bonifacio Velarde
+  - Claudio Jhamyr Atanacio Alvarado
+format:
+  html:
+    embed-resources: true
+editor: visual
+execute:
+  warning: false
+  message: false
+---
+
+## Instalar y cargar los paquetes
+
+```{r}
+#| eval: false
+install.packages(c("mice", "ggmice", "gtsummary"))
+```
+
+```{r}
+library(mice)
+library(tidyverse)
+library(here)
+library(rio)
+library(ggmice)
+library(gtsummary)
+```
+
+## 1 Datos perdidos en investigación en salud
+
+Los datos faltantes son comunes cuando la información no se mide, no se anota o no se responde. Si se eliminan las filas incompletas (análisis de casos completos), se pierde información y puede sesgarse el resultado.
+
+## 2 Imputación de datos
+
+La imputación reemplaza los valores perdidos por estimaciones. Reemplazar por el promedio tiene limitaciones; la imputación múltiple las supera porque genera varias versiones completas de la base y combina los resultados.
+
+## 3 El dataset para este ejercicio
+
+Mi base original tiene **100 registros simulados** de cefalea y **no tenía valores perdidos**. Para practicar la técnica, **quité valores al azar a propósito** y guardé el resultado en `cefalea_con_perdidos.csv`: 13 de sueño, 22 de estrés y 8 de `cefalea_frecuente`. Esta última variable vale 1 si la persona tiene 6 o más días de cefalea al mes. Como los faltantes son artificiales, el ejercicio sirve para aprender el método, no para sacar conclusiones.
+
+```{r}
+data_cef <- read.csv(text = "
+sueno,estres,intensidad,duracion,cefalea_frecuente
+6.3,,6.0,4.5,0.0
+4.7,8.0,7.0,5.9,1.0
+7.3,5.0,3.0,2.9,0.0
+,8.0,6.0,3.1,1.0
+7.5,4.0,5.0,5.6,0.0
+5.2,6.0,7.0,5.3,0.0
+7.3,3.0,3.0,2.2,0.0
+,,5.0,4.9,1.0
+5.7,5.0,6.0,4.3,0.0
+,3.0,4.0,2.0,0.0
+8.2,4.0,4.0,5.1,0.0
+4.8,8.0,6.0,6.2,1.0
+7.2,4.0,3.0,4.3,0.0
+5.8,,5.0,6.6,1.0
+5.8,,6.0,5.3,1.0
+6.7,3.0,4.0,3.5,0.0
+,5.0,4.0,6.4,1.0
+6.6,4.0,4.0,2.4,0.0
+3.6,9.0,6.0,3.5,1.0
+6.5,7.0,4.0,1.1,
+6.6,3.0,2.0,3.4,0.0
+,9.0,7.0,4.1,1.0
+8.6,1.0,4.0,6.3,0.0
+7.4,6.0,4.0,2.7,1.0
+5.8,,5.0,4.5,
+7.5,4.0,4.0,3.1,0.0
+5.7,8.0,7.0,8.1,1.0
+7.2,,7.0,6.2,0.0
+6.6,,5.0,0.5,1.0
+6.9,,4.0,4.1,
+6.3,3.0,4.0,1.7,0.0
+7.1,5.0,4.0,3.9,1.0
+,10.0,8.0,5.8,0.0
+6.4,8.0,9.0,5.5,0.0
+5.7,,6.0,0.6,1.0
+8.9,4.0,1.0,3.1,0.0
+4.7,6.0,6.0,7.4,1.0
+6.2,6.0,4.0,2.0,0.0
+8.2,8.0,7.0,3.1,1.0
+5.5,9.0,7.0,8.3,1.0
+5.1,7.0,5.0,4.9,0.0
+8.3,2.0,3.0,4.1,0.0
+,6.0,5.0,5.2,1.0
+6.9,9.0,8.0,5.1,1.0
+7.4,3.0,1.0,0.7,0.0
+6.4,5.0,6.0,4.4,1.0
+7.7,6.0,7.0,5.3,0.0
+5.7,,8.0,4.2,1.0
+5.6,7.0,6.0,3.8,
+5.8,4.0,5.0,4.0,0.0
+7.7,3.0,2.0,2.2,0.0
+7.0,8.0,8.0,3.1,0.0
+6.5,6.0,2.0,0.5,1.0
+7.4,,9.0,6.7,0.0
+8.4,5.0,8.0,7.7,0.0
+,7.0,8.0,8.9,1.0
+6.9,9.0,7.0,6.0,1.0
+5.7,,8.0,2.5,
+5.7,,5.0,4.9,1.0
+6.3,8.0,6.0,5.8,1.0
+6.4,4.0,3.0,0.5,
+7.5,,7.0,4.5,0.0
+,3.0,5.0,3.1,0.0
+5.6,,6.0,6.4,1.0
+5.7,7.0,7.0,8.4,1.0
+5.8,5.0,5.0,4.0,0.0
+5.1,7.0,4.0,1.9,1.0
+6.8,,7.0,6.3,0.0
+5.8,5.0,3.0,1.7,1.0
+5.7,7.0,3.0,3.0,1.0
+5.0,8.0,8.0,4.9,1.0
+,8.0,6.0,3.9,1.0
+7.9,9.0,7.0,5.6,1.0
+8.8,5.0,7.0,5.4,0.0
+,3.0,2.0,2.8,
+5.2,6.0,5.0,5.5,0.0
+6.6,3.0,3.0,3.9,0.0
+7.0,4.0,5.0,5.1,1.0
+6.4,5.0,6.0,3.6,0.0
+6.9,,5.0,0.5,0.0
+6.4,6.0,7.0,8.6,0.0
+,,5.0,3.1,1.0
+6.2,6.0,7.0,4.6,0.0
+6.9,7.0,7.0,5.9,1.0
+8.2,5.0,6.0,6.7,0.0
+6.9,4.0,3.0,4.7,1.0
+6.5,6.0,6.0,6.7,
+6.5,6.0,5.0,0.5,0.0
+7.2,,7.0,4.3,1.0
+6.2,6.0,3.0,0.5,0.0
+7.8,,3.0,1.3,0.0
+,2.0,6.0,6.2,0.0
+8.2,,4.0,7.4,1.0
+8.9,3.0,3.0,4.1,0.0
+7.8,,6.0,2.3,0.0
+4.8,4.0,6.0,4.5,1.0
+5.2,6.0,6.0,4.3,0.0
+8.8,7.0,6.0,7.0,1.0
+6.3,6.0,5.0,4.8,1.0
+8.6,6.0,5.0,4.3,0.0
+")
+head(data_cef)
+```
+
+## 4 Realizando la imputación de datos
+
+### 4.1 ¿Dónde están los valores perdidos?
+
+```{r}
+colSums(is.na(data_cef))
+```
+
+```{r}
+data_cef |> 
+  ggmice::plot_pattern(square = TRUE, rotate = TRUE)
+```
+
+Hay **43 valores perdidos**: sueño (13), estrés (22) y `cefalea_frecuente` (8). Son 63 filas completas, 31 con un valor perdido y 6 con dos.
+
+### 4.2 Comparación de participantes con y sin valores perdidos
+
+```{r}
+tabla_estres <- data_cef |> 
+  mutate(missing = factor(is.na(estres),
+                          levels = c(FALSE, TRUE),
+                          labels = c("Sin valores perdidos", "Con valores perdidos"))) |> 
+  select(sueno, intensidad, duracion, cefalea_frecuente, missing) |> 
+  tbl_summary(by = missing,
+              statistic = list(all_continuous() ~ "{mean} ({sd})",
+                               all_categorical() ~ "{n} ({p}%)")) |> 
+  modify_header(label = "**Variable**") |> 
+  bold_labels()
+
+tabla_sueno <- data_cef |> 
+  mutate(missing = factor(is.na(sueno),
+                          levels = c(FALSE, TRUE),
+                          labels = c("Sin valores perdidos", "Con valores perdidos"))) |> 
+  select(estres, intensidad, duracion, cefalea_frecuente, missing) |> 
+  tbl_summary(by = missing,
+              statistic = list(all_continuous() ~ "{mean} ({sd})",
+                               all_categorical() ~ "{n} ({p}%)")) |> 
+  modify_header(label = "**Variable**") |> 
+  bold_labels()
+
+tbl_merge(list(tabla_estres, tabla_sueno), tab_spanner = c("**Estrés**", "**Sueño**"))
+```
+
+Reviso si las medias y desviaciones cambian entre quienes tienen y no tienen el dato. Como **quité los valores al azar**, espero diferencias pequeñas; si las hubiera, serían por azar y no por un patrón real.
+
+### 4.3 ¿Qué variables incluyo en la imputación?
+
+Incluyo todas las variables del análisis posterior, también las completas (intensidad y duración). La variable binaria debe ser factor.
+
+```{r}
+input_data <- data_cef |> 
+  select(sueno, estres, intensidad, duracion, cefalea_frecuente) |> 
+  mutate(cefalea_frecuente = as.factor(cefalea_frecuente))
+names(input_data)
+```
+
+### 4.4 La función `mice()`
+
+Uso `pmm` para las continuas con faltantes y `logreg` para la binaria. Las variables completas llevan comillas vacías. El orden coincide con `names(input_data)`.
+
+```{r}
+data_imputada <- mice(
+  input_data,
+  m = 20,
+  method = c("pmm", "pmm", "", "", "logreg"),
+  maxit = 20,
+  seed = 3,
+  print = FALSE
+)
+data_imputada
+```
+
+El objeto es de clase `mids`, con 20 imputaciones, el método de cada variable y la matriz de predictores.
+
+## 5 Analizando los datos imputados
+
+```{r}
+ggmice(data_imputada, aes(x = .imp, y = sueno)) +
+  geom_jitter(height = 0, width = 0.25) +
+  geom_boxplot(width = 0.5, linewidth = 1, alpha = 0.55, outlier.shape = NA) +
+  labs(x = "Número de imputación", y = "Sueño (horas)")
+```
+
+```{r}
+ggmice(data_imputada, aes(x = .imp, y = estres)) +
+  geom_jitter(height = 0, width = 0.25) +
+  geom_boxplot(width = 0.5, linewidth = 1, alpha = 0.55, outlier.shape = NA) +
+  labs(x = "Número de imputación", y = "Estrés (0 a 10)")
+```
+
+El primer boxplot (azul) son los datos observados y los otros 20 son las imputaciones. Reviso que los valores imputados estén dentro del rango observado. **Que sean plausibles no prueba que la imputación sea correcta.** En la versión que ejecuté en Python, el promedio imputado de estrés fue algo mayor que el observado; con `mice` en R compruebo si ocurre lo mismo.
+
+Para la variable categórica comparo proporciones entre datos observados e imputados:
+
+```{r}
+data_imputada_l <- complete(data_imputada, "long", include = TRUE) |> 
+  mutate(imputed = factor(.imp > 0, levels = c(FALSE, TRUE),
+                          labels = c("Observado", "Imputado")))
+
+prop.table(table(data_imputada_l$cefalea_frecuente, data_imputada_l$imputed), margin = 2)
+```
+
+Idealmente las proporciones son parecidas. Con solo 8 valores imputados por cada imputación, pueden variar bastante.
+
+### 5.1 Análisis después de la imputación
+
+Ajusto una regresión logística: ¿cuánto se asocian el sueño, el estrés, la intensidad y la duración con tener 6 o más días de cefalea al mes? `with()` ajusta el modelo en cada imputación y `tbl_regression()` combina los resultados.
+
+```{r}
+tabla_multi <- data_imputada |> 
+  with(glm(cefalea_frecuente ~ sueno + estres + intensidad + duracion,
+           family = binomial(link = "logit"))) |> 
+  tbl_regression(exponentiate = TRUE,
+                 label = list(sueno ~ "Sueño (horas)",
+                              estres ~ "Estrés (0 a 10)",
+                              intensidad ~ "Intensidad (0 a 10)",
+                              duracion ~ "Duración (horas)")) |> 
+  bold_p(t = 0.05) |> 
+  modify_header(estimate = "**OR ajustado**", p.value = "**p valor**")
+tabla_multi
+```
+
+Interpreto cada OR ajustado con su intervalo de confianza: un OR mayor de 1 indica más probabilidad de tener 6 o más días de cefalea. **Los datos son simulados y las relaciones se programaron al crearlos**, por lo que el modelo muestra cómo se hace el análisis, no un hallazgo real.

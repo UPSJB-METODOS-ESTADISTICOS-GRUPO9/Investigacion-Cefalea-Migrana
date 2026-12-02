@@ -1,0 +1,284 @@
+---
+title: "Métodos de agrupamiento usando Machine Learning (base de cefalea)"
+subtitle: "GRUPO_9"
+author:
+  - Danna Lucia Quispicusi Benites
+  - Mauricio Rodrigo Carrillo Aybar
+  - Wendy Hiliena Vela Sanchez
+  - Anali Zhayume Bonifacio Velarde
+  - Claudio Jhamyr Atanacio Alvarado
+format:
+  html:
+    embed-resources: true
+editor: visual
+execute:
+  warning: false
+  message: false
+---
+
+## Instalar y cargar los paquetes
+
+```{r}
+#| eval: false
+install.packages(c("factoextra", "cluster"))
+```
+
+```{r}
+library(factoextra)
+library(cluster)
+library(here)
+library(rio)
+library(tidyverse)
+```
+
+# 1 ¿Cómo aplico Machine Learning en este trabajo?
+
+El agrupamiento (clustering) es una técnica exploratoria que reúne a las personas en grupos según su similitud en varias variables a la vez. Mi pregunta es si los registros se agrupan por su combinación de frecuencia, duración, intensidad, sueño y estrés. Es un ejercicio exploratorio: no diagnostica ni define tipos de cefalea.
+
+# 2 Agrupamiento jerárquico
+
+## 2.1 El dataset
+
+Uso la base completa de **100 registros simulados** (sin los valores quitados para el ejercicio de imputación).
+
+```{r}
+cef_data <- read.csv(text = "
+id_participante,frecuencia_cefalea_dias_mes,duracion_horas_por_episodio,intensidad_0_10,horas_sueno_por_noche,estres_0_10,factor_desencadenante_principal
+P001,5,4.5,6,6.3,5,Luz intensa
+P002,10,5.9,7,4.7,8,Falta de sueño
+P003,3,2.9,3,7.3,5,Luz intensa
+P004,6,3.1,6,8.1,8,Estrés
+P005,4,5.6,5,7.5,4,Luz intensa
+P006,5,5.3,7,5.2,6,Ayuno prolongado
+P007,4,2.2,3,7.3,3,Falta de sueño
+P008,7,4.9,5,6.1,6,Estrés
+P009,5,4.3,6,5.7,5,Cafeína
+P010,1,2.0,4,9.3,3,Uso de pantallas
+P011,1,5.1,4,8.2,4,Estrés
+P012,9,6.2,6,4.8,8,Cambios de clima
+P013,2,4.3,3,7.2,4,Falta de sueño
+P014,9,6.6,5,5.8,6,Luz intensa
+P015,10,5.3,6,5.8,7,Estrés
+P016,1,3.5,4,6.7,3,Uso de pantallas
+P017,7,6.4,4,8.0,5,Deshidratación
+P018,4,2.4,4,6.6,4,Uso de pantallas
+P019,12,3.5,6,3.6,9,Luz intensa
+P020,5,1.1,4,6.5,7,Estrés
+P021,4,3.4,2,6.6,3,Estrés
+P022,6,4.1,7,6.5,9,Estrés
+P023,2,6.3,4,8.6,1,Ruido
+P024,7,2.7,4,7.4,6,Luz intensa
+P025,3,4.5,5,5.8,6,Cambios de clima
+P026,1,3.1,4,7.5,4,Estrés
+P027,8,8.1,7,5.7,8,Estrés
+P028,4,6.2,7,7.2,8,Deshidratación
+P029,8,0.5,5,6.6,6,Ruido
+P030,6,4.1,4,6.9,6,Uso de pantallas
+P031,5,1.7,4,6.3,3,Luz intensa
+P032,6,3.9,4,7.1,5,Falta de sueño
+P033,5,5.8,8,6.5,10,Cambios de clima
+P034,3,5.5,9,6.4,8,Estrés
+P035,6,0.6,6,5.7,6,Falta de sueño
+P036,1,3.1,1,8.9,4,Cambios de clima
+P037,9,7.4,6,4.7,6,Ayuno prolongado
+P038,5,2.0,4,6.2,6,Luz intensa
+P039,7,3.1,7,8.2,8,Estrés
+P040,12,8.3,7,5.5,9,Uso de pantallas
+P041,3,4.9,5,5.1,7,Falta de sueño
+P042,3,4.1,3,8.3,2,Ruido
+P043,11,5.2,5,7.7,6,Estrés
+P044,6,5.1,8,6.9,9,Estrés
+P045,1,0.7,1,7.4,3,Luz intensa
+P046,8,4.4,6,6.4,5,Estrés
+P047,4,5.3,7,7.7,6,Deshidratación
+P048,9,4.2,8,5.7,6,Estrés
+P049,11,3.8,6,5.6,7,Deshidratación
+P050,4,4.0,5,5.8,4,Luz intensa
+P051,4,2.2,2,7.7,3,Ayuno prolongado
+P052,5,3.1,8,7.0,8,Estrés
+P053,7,0.5,2,6.5,6,Estrés
+P054,5,6.7,9,7.4,8,Luz intensa
+P055,1,7.7,8,8.4,5,Luz intensa
+P056,12,8.9,8,4.2,7,Ruido
+P057,6,6.0,7,6.9,9,Estrés
+P058,9,2.5,8,5.7,7,Falta de sueño
+P059,8,4.9,5,5.7,5,Cambios de clima
+P060,12,5.8,6,6.3,8,Ayuno prolongado
+P061,2,0.5,3,6.4,4,Falta de sueño
+P062,4,4.5,7,7.5,5,Ruido
+P063,3,3.1,5,6.4,3,Ayuno prolongado
+P064,6,6.4,6,5.6,8,Falta de sueño
+P065,9,8.4,7,5.7,7,Luz intensa
+P066,5,4.0,5,5.8,5,Falta de sueño
+P067,7,1.9,4,5.1,7,Falta de sueño
+P068,5,6.3,7,6.8,8,Uso de pantallas
+P069,7,1.7,3,5.8,5,Falta de sueño
+P070,8,3.0,3,5.7,7,Estrés
+P071,10,4.9,8,5.0,8,Uso de pantallas
+P072,8,3.9,6,6.5,8,Ayuno prolongado
+P073,6,5.6,7,7.9,9,Ayuno prolongado
+P074,1,5.4,7,8.8,5,Cambios de clima
+P075,2,2.8,2,7.8,3,Cambios de clima
+P076,5,5.5,5,5.2,6,Uso de pantallas
+P077,2,3.9,3,6.6,3,Ayuno prolongado
+P078,6,5.1,5,7.0,4,Deshidratación
+P079,3,3.6,6,6.4,5,Uso de pantallas
+P080,5,0.5,5,6.9,7,Ruido
+P081,4,8.6,7,6.4,6,Ayuno prolongado
+P082,6,3.1,5,4.1,7,Estrés
+P083,5,4.6,7,6.2,6,Uso de pantallas
+P084,8,5.9,7,6.9,7,Cafeína
+P085,5,6.7,6,8.2,5,Estrés
+P086,7,4.7,3,6.9,4,Luz intensa
+P087,8,6.7,6,6.5,6,Deshidratación
+P088,3,0.5,5,6.5,6,Estrés
+P089,6,4.3,7,7.2,5,Deshidratación
+P090,5,0.5,3,6.2,6,Estrés
+P091,1,1.3,3,7.8,0,Cambios de clima
+P092,3,6.2,6,8.2,2,Deshidratación
+P093,6,7.4,4,8.2,6,Ruido
+P094,3,4.1,3,8.9,3,Ayuno prolongado
+P095,5,2.3,6,7.8,2,Ruido
+P096,7,4.5,6,4.8,4,Ruido
+P097,4,4.3,6,5.2,6,Ruido
+P098,6,7.0,6,8.8,7,Cafeína
+P099,7,4.8,5,6.3,6,Ayuno prolongado
+P100,2,4.3,5,8.6,6,Cambios de clima
+")
+```
+
+## 2.2 Preparación de los datos
+
+Uso solo variables numéricas, así que quito el desencadenante (categórico). `id_participante` pasa a ser el nombre de fila.
+
+```{r}
+cef_data_1 <- cef_data |> 
+  select(-factor_desencadenante_principal) |> 
+  column_to_rownames("id_participante")
+```
+
+### 2.2.1 La importancia de estandarizar
+
+Mis variables están en escalas distintas (días, horas, puntajes de 0 a 10). Sin estandarizar, las de mayor rango pesarían más en las distancias. `scale()` deja cada variable con media 0 y desviación estándar 1.
+
+```{r}
+cef_data_escalado <- scale(cef_data_1)
+head(cef_data_1)
+head(cef_data_escalado)
+```
+
+## 2.3 Cálculo de distancias
+
+```{r}
+dist_cef <- dist(cef_data_escalado, method = "euclidean")
+```
+
+### 2.3.1 Mapa de calor de las distancias
+
+```{r}
+fviz_dist(dist_cef)
+```
+
+El color indica qué tan distintos son dos registros. Las zonas de colores parecidos sugieren posibles grupos, pero el mapa no demuestra que existan.
+
+## 2.4 Función de enlace
+
+Uso el método de varianza mínima de Ward.
+
+```{r}
+link_cef <- hclust(d = dist_cef, method = "ward.D2")
+```
+
+## 2.5 Dendrograma
+
+```{r}
+fviz_dend(link_cef, cex = 0.5)
+```
+
+El dendrograma muestra cómo se unen los registros: cuanto más bajo es el punto de unión, más parecidos son.
+
+## 2.6 ¿Cuántos grupos?
+
+La elección depende del investigador. Aquí corto en **k = 3** para seguir el script, pero la decisión es mía y la justifico con lo que veo a continuación.
+
+```{r}
+fviz_dend(link_cef, k = 3, cex = 0.5,
+          k_colors = c("#2E9FDF", "#E7B800", "#FC4E07"),
+          color_labels_by_k = TRUE, rect = TRUE)
+```
+
+Con k = 3 obtuve grupos de 33, 36 y 31 registros. Resumo sus promedios para describirlos:
+
+```{r}
+grupo_hc <- cutree(link_cef, k = 3)
+table(grupo_hc)
+cef_data_1 |> 
+  mutate(grupo = factor(grupo_hc)) |> 
+  group_by(grupo) |> 
+  summarise(across(everything(), \(x) round(mean(x), 2)))
+```
+
+| Grupo (colores del dendrograma) | n | Frecuencia | Duración | Intensidad | Sueño | Estrés |
+|---|---|---|---|---|---|---|
+| Azul | 33 | 7,88 | 5,67 | 6,91 | 6,19 | 7,70 |
+| Amarillo | 36 | 5,53 | 3,16 | 4,81 | 6,09 | 5,44 |
+| Naranja | 31 | 3,00 | 4,24 | 4,16 | 7,83 | 3,87 |
+
+El primer grupo reúne más días de cefalea, mayor intensidad y más estrés; el tercero, menos días, menos estrés y más sueño. El segundo es intermedio, con la duración más corta. La numeración de los grupos en R puede cambiar; guíate por los promedios.
+
+# 3 Agrupamiento con k-means
+
+K-means divide los datos en k grupos definidos por el investigador, representando cada uno con su centroide (el promedio del grupo).
+
+## 3.1 Número óptimo de clústeres
+
+```{r}
+fviz_nbclust(cef_data_escalado, kmeans, nstart = 25, method = "wss") +
+  geom_vline(xintercept = 3, linetype = 2)
+```
+
+En mi gráfico la suma de cuadrados baja de forma gradual y **no veo un codo claro en 3**. Complemento con el método de la silueta, que mide qué tan bien separados quedan los grupos:
+
+```{r}
+fviz_nbclust(cef_data_escalado, kmeans, nstart = 25, method = "silhouette")
+```
+
+En la versión que calculé en Python, la silueta media fue de 0,29 con 2 grupos y de 0,25 con 3, valores bajos que indican una separación débil. Verifico si en R coincide. Mantengo k = 3 para seguir el script, y lo comparo con k = 2.
+
+## 3.2 Cálculo de k-means
+
+```{r}
+set.seed(123)
+km_res <- kmeans(cef_data_escalado, 3, nstart = 25)
+km_res
+```
+
+El resultado incluye los centros de cada clúster (*Cluster means*) y el vector que asigna a cada participante a un clúster. Como el algoritmo parte de centros al azar, `nstart = 25` y `set.seed(123)` hacen reproducible el resultado. En mi ejecución en Python los tamaños fueron 26, 42 y 32; en R pueden cambiar.
+
+## 3.3 Visualización
+
+```{r}
+fviz_cluster(km_res, data = cef_data_escalado,
+             palette = c("#2E9FDF", "#E7B800", "#FC4E07"),
+             ellipse.type = "euclid", repel = TRUE,
+             ggtheme = theme_minimal())
+```
+
+El gráfico usa PCA para resumir mis 5 variables en 2 dimensiones. En mi cálculo, la primera explicó el 52,8 % de la variación y la segunda el 22,3 % (75,1 % en total). Los grupos **se superponen**, lo que coincide con la separación débil de la silueta.
+
+Para entender cada grupo, comparo sus promedios en las variables originales:
+
+```{r}
+cef_data_1 |> 
+  mutate(cluster = factor(km_res$cluster)) |> 
+  group_by(cluster) |> 
+  summarise(n = n(), across(everything(), \(x) round(mean(x), 2)))
+```
+
+En Python, un grupo (n = 32) tuvo la frecuencia más alta (8,25 días), otro (n = 42) la más baja (3,81 días) con el estrés más bajo, y el tercero (n = 26) fue intermedio.
+
+### 3.3.1 ¿Cómo interpreto?
+
+Los grupos describen combinaciones de las cinco variables, pero no son tipos de cefalea ni categorías de riesgo. Para saber si sirven, habría que compararlos con otras variables medidas aparte. Además, el agrupamiento jerárquico y el k-means pueden dar grupos de distinto tamaño.
+
+**Aviso:** mi base es **simulada** y varias relaciones se programaron al crearla. En datos reales, los grupos suelen ser menos claros que en un ejemplo así.
